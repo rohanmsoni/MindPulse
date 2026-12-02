@@ -1,0 +1,227 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8 flex flex-col items-center">
+  
+  <!-- Header & Back Button -->
+  <div class="w-full flex items-center justify-between mb-6">
+    <div>
+      <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+        <svg class="w-6 h-6 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" stroke-width="2"/>
+          <path stroke-linecap="round" stroke-width="1.5" d="M9 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm6 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>
+        </svg>
+        Stress Burst
+      </h2>
+      <p class="text-xs text-slate-400 mt-1">Pop connected floating bubbles to clear your mind and relieve stress.</p>
+    </div>
+    <a href="{% url 'wellness' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs font-semibold text-slate-300 shadow-sm transition-all hover:bg-slate-700 hover:text-white">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+      </svg>
+      Wellness Menu
+    </a>
+  </div>
+
+  <!-- Game Canvas Card -->
+  <div class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl backdrop-blur-md flex flex-col items-center">
+    
+    <!-- Scoreboard -->
+    <div class="w-full flex items-center justify-between mb-6 px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-800/80">
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400 font-medium">Score:</span>
+        <span id="score" class="text-lg font-bold text-cyan-400">0</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400 font-medium">High Score:</span>
+        <span id="highScore" class="text-lg font-bold text-amber-400">0</span>
+      </div>
+    </div>
+
+    <!-- 10x10 Game Grid -->
+    <div id="board" class="grid grid-cols-10 gap-1.5 p-3 rounded-xl bg-slate-950 border border-slate-800/80 shadow-inner">
+      <!-- Generated via JavaScript -->
+    </div>
+
+    <!-- Controls & Game Actions -->
+    <div class="mt-6 flex flex-col sm:flex-row items-center justify-between w-full gap-4 pt-4 border-t border-slate-800/80">
+      <button onclick="initGame()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-5 py-2.5 text-xs font-bold transition-all">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        New Game
+      </button>
+
+      <form method="POST" action="{% url 'complete_exercise' exercise.id %}" class="w-full sm:w-auto">
+        {% csrf_token %}
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white px-5 py-2.5 text-xs font-bold shadow-lg shadow-emerald-500/20 transition-all">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+          Mark Played
+        </button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<!-- Custom Dynamic Bubble Styling -->
+<style>
+  .bubble-0 { background: radial-gradient(circle at 30% 30%, #ff7675, #d63031); box-shadow: 0 2px 8px rgba(214, 48, 49, 0.4); }
+  .bubble-1 { background: radial-gradient(circle at 30% 30%, #74b9ff, #0984e3); box-shadow: 0 2px 8px rgba(9, 132, 227, 0.4); }
+  .bubble-2 { background: radial-gradient(circle at 30% 30%, #55efc4, #00b894); box-shadow: 0 2px 8px rgba(0, 184, 148, 0.4); }
+  .bubble-3 { background: radial-gradient(circle at 30% 30%, #ffeaa7, #fdcb6e); box-shadow: 0 2px 8px rgba(253, 203, 110, 0.4); }
+  .bubble-4 { background: radial-gradient(circle at 30% 30%, #a29bfe, #6c5ce7); box-shadow: 0 2px 8px rgba(108, 92, 231, 0.4); }
+</style>
+
+<script>
+  const ROWS = 10;
+  const COLS = 10;
+  const COLOR_COUNT = 5;
+  let grid = [];
+  let score = 0;
+  let highScore = localStorage.getItem('bubbleBreakHighScore') || 0;
+
+  document.getElementById('highScore').innerText = highScore;
+
+  function initGame() {
+    score = 0;
+    document.getElementById('score').innerText = score;
+    grid = [];
+
+    for (let r = 0; r < ROWS; r++) {
+      grid[r] = [];
+      for (let c = 0; c < COLS; c++) {
+        grid[r][c] = Math.floor(Math.random() * COLOR_COUNT);
+      }
+    }
+    renderBoard();
+  }
+
+  function renderBoard() {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const bubble = document.createElement('div');
+        const colorVal = grid[r][c];
+
+        if (colorVal === null) {
+          bubble.className = 'w-8 h-8 sm:w-10 sm:h-10 rounded-full opacity-0 pointer-events-none';
+        } else {
+          bubble.className = `w-8 h-8 sm:w-10 sm:h-10 rounded-full cursor-pointer transition-transform duration-150 hover:scale-110 bubble-${colorVal} border border-white/20`;
+          bubble.onclick = () => handleBubbleClick(r, c);
+        }
+        board.appendChild(bubble);
+      }
+    }
+  }
+
+  function handleBubbleClick(r, c) {
+    const targetColor = grid[r][c];
+    if (targetColor === null) return;
+
+    const cluster = getConnectedCluster(r, c, targetColor);
+    if (cluster.length < 2) return;
+
+    const points = cluster.length * (cluster.length - 1);
+    score += points;
+    document.getElementById('score').innerText = score;
+
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem('bubbleBreakHighScore', highScore);
+      document.getElementById('highScore').innerText = highScore;
+    }
+
+    cluster.forEach(([cr, cc]) => {
+      grid[cr][cc] = null;
+    });
+
+    applyGravity();
+    collapseEmptyColumns();
+    renderBoard();
+
+    if (checkGameOver()) {
+      setTimeout(() => alert(`Game Over! Final Score: ${score}`), 200);
+    }
+  }
+
+  function getConnectedCluster(startR, startC, targetColor) {
+    const cluster = [];
+    const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+    const queue = [[startR, startC]];
+    visited[startR][startC] = true;
+
+    const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+    while (queue.length > 0) {
+      const [r, c] = queue.shift();
+      cluster.push([r, c]);
+
+      for (const [dr, dc] of directions) {
+        const nr = r + dr;
+        const nc = c + dc;
+
+        if (
+          nr >= 0 && nr < ROWS &&
+          nc >= 0 && nc < COLS &&
+          !visited[nr][nc] &&
+          grid[nr][nc] === targetColor
+        ) {
+          visited[nr][nc] = true;
+          queue.push([nr, nc]);
+        }
+      }
+    }
+    return cluster;
+  }
+
+  function applyGravity() {
+    for (let c = 0; c < COLS; c++) {
+      let emptySpot = ROWS - 1;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (grid[r][c] !== null) {
+          grid[emptySpot][c] = grid[r][c];
+          if (emptySpot !== r) {
+            grid[r][c] = null;
+          }
+          emptySpot--;
+        }
+      }
+    }
+  }
+
+  function collapseEmptyColumns() {
+    let emptyCol = 0;
+    for (let c = 0; c < COLS; c++) {
+      const isColumnEmpty = grid.every(row => row[c] === null);
+      if (!isColumnEmpty) {
+        if (emptyCol !== c) {
+          for (let r = 0; r < ROWS; r++) {
+            grid[r][emptyCol] = grid[r][c];
+            grid[r][c] = null;
+          }
+        }
+        emptyCol++;
+      }
+    }
+  }
+
+  function checkGameOver() {
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (grid[r][c] !== null) {
+          const cluster = getConnectedCluster(r, c, grid[r][c]);
+          if (cluster.length >= 2) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  initGame();
+</script>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div class="max-w-xl mx-auto px-4 py-12 text-center">
+  
+  <!-- Back Button & Header -->
+  <div class="mb-8">
+    <div class="flex justify-center mb-6">
+      <a href="{% url 'exercise_list' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs font-semibold text-slate-300 shadow-sm transition-all hover:bg-slate-700 hover:text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Back to Exercises
+      </a>
+    </div>
+    <h2 class="text-2xl font-bold text-white mb-2 flex items-center justify-center gap-2">
+      <svg class="w-6 h-6 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      {{ exercise.title }}
+    </h2>
+    <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">{{ exercise.description }}</p>
+  </div>
+
+  <!-- Interactive Breathing Circle Widget -->
+  <div class="my-12 flex justify-center items-center h-64 relative">
+    <div id="breathing-circle" 
+         class="w-44 h-44 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex flex-col items-center justify-center shadow-2xl shadow-emerald-500/20 border border-emerald-400/30 transition-all duration-[4000ms] ease-in-out select-none">
+      <h4 id="breath-text" class="text-base font-bold tracking-wide">Get Ready</h4>
+      <span id="breath-timer" class="text-xs font-semibold text-emerald-100/80 mt-1 opacity-0 transition-opacity duration-300">4s</span>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="mb-8 flex justify-center items-center gap-4">
+    <button id="start-btn" 
+            class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:brightness-110" 
+            onclick="startBreathing()">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      Start Exercise
+    </button>
+    <button id="stop-btn" 
+            class="hidden inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-6 py-2.5 text-xs font-semibold text-slate-300 shadow-md transition-all hover:bg-slate-700 hover:text-white" 
+            onclick="stopBreathing()">
+      <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+      </svg>
+      Stop
+    </button>
+  </div>
+
+  <!-- Completion Form -->
+  <form method="POST" action="{% url 'complete_exercise' exercise.id %}" class="pt-6 border-t border-slate-800">
+    {% csrf_token %}
+    <button type="submit" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/90 px-5 py-2.5 text-xs font-semibold text-slate-300 transition-all hover:bg-slate-800 hover:text-white">
+      <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+      </svg>
+      Mark as Completed
+    </button>
+  </form>
+</div>
+
+<script>
+  let cycleTimer = null;
+  let countdownTimer = null;
+  let holdTimeout = null;
+  let exhaleTimeout = null;
+
+  const circle = document.getElementById('breathing-circle');
+  const text = document.getElementById('breath-text');
+  const timerSubtext = document.getElementById('breath-timer');
+  const startBtn = document.getElementById('start-btn');
+  const stopBtn = document.getElementById('stop-btn');
+
+  function updateSubtextTimer(seconds) {
+    let current = seconds;
+    timerSubtext.textContent = `${current}s`;
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(() => {
+      current--;
+      if (current > 0) {
+        timerSubtext.textContent = `${current}s`;
+      } else {
+        clearInterval(countdownTimer);
+      }
+    }, 1000);
+  }
+
+  function runCycle() {
+    // 1. Inhale Phase (4 Seconds)
+    text.innerText = "Inhale...";
+    timerSubtext.classList.remove('opacity-0');
+    circle.style.transitionDuration = "4000ms";
+    circle.style.transform = "scale(1.4)";
+    updateSubtextTimer(4);
+
+    // 2. Hold Phase (7 Seconds)
+    holdTimeout = setTimeout(() => {
+      text.innerText = "Hold...";
+      circle.style.transitionDuration = "0ms"; // Maintain expanded size steadily
+      updateSubtextTimer(7);
+    }, 4000);
+
+    // 3. Exhale Phase (8 Seconds)
+    exhaleTimeout = setTimeout(() => {
+      text.innerText = "Exhale...";
+      circle.style.transitionDuration = "8000ms";
+      circle.style.transform = "scale(1.0)";
+      updateSubtextTimer(8);
+    }, 11000);
+  }
+
+  function startBreathing() {
+    startBtn.classList.add('hidden');
+    stopBtn.classList.remove('hidden');
+    runCycle();
+    cycleTimer = setInterval(runCycle, 19000); // Complete 4-7-8 breathing loop
+  }
+
+  function stopBreathing() {
+    clearInterval(cycleTimer);
+    clearInterval(countdownTimer);
+    clearTimeout(holdTimeout);
+    clearTimeout(exhaleTimeout);
+
+    circle.style.transitionDuration = "500ms";
+    circle.style.transform = "scale(1.0)";
+    text.innerText = "Get Ready";
+    timerSubtext.classList.add('opacity-0');
+
+    startBtn.classList.remove('hidden');
+    stopBtn.classList.add('hidden');
+  }
+</script>
+{% endblock %}

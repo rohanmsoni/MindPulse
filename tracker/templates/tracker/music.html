@@ -1,0 +1,119 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <a href="{% url 'exercise_list' %}" class="inline-flex items-center text-xs font-semibold text-slate-400 hover:text-cyan-400 mb-2 transition-colors">
+        ← Back to Exercises
+      </a>
+      <h2 class="text-2xl font-bold text-white">{{ exercise.title|default:"Mindful Piano" }}</h2>
+      <p class="text-xs text-slate-400 mt-1">Focus on each key press to ground your thoughts and ease stress.</p>
+    </div>
+    
+    <!-- Complete Exercise Button -->
+    <form method="POST" action="{% url 'complete_exercise' exercise.id %}">
+      {% csrf_token %}
+      <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition-all shadow-lg shadow-cyan-500/20">
+        Mark Completed ✅
+      </button>
+    </form>
+  </div>
+
+  <!-- Interactive Piano Keyboard Card -->
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 md:p-10 shadow-2xl backdrop-blur-md text-center">
+    
+    <div class="mb-6">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-400 border border-cyan-500/20">
+        🎹 Interactive Grounding
+      </span>
+      <p class="text-sm text-slate-300 mt-3">Click the keys or use your computer keyboard keys (<strong class="text-white">A, S, D, F, G, H, J, K</strong>).</p>
+    </div>
+
+    <!-- Piano Keys Container -->
+    <div class="relative inline-flex justify-center p-4 bg-slate-950 rounded-2xl border border-slate-800 shadow-inner select-none overflow-x-auto">
+      
+      <!-- White Keys -->
+      <button onclick="playNote(261.63)" data-key="a" class="piano-key w-12 h-44 bg-slate-100 hover:bg-slate-200 active:bg-cyan-300 rounded-b-lg border border-slate-300 flex flex-col justify-end p-2 transition-colors">
+        <span class="text-xs font-bold text-slate-700">C (A)</span>
+      </button>
+      <button onclick="playNote(293.66)" data-key="s" class="piano-key w-12 h-44 bg-slate-100 hover:bg-slate-200 active:bg-cyan-300 rounded-b-lg border border-slate-300 flex flex-col justify-end p-2 transition-colors">
+        <span class="text-xs font-bold text-slate-700">D (S)</span>
+      </button>
+      <button onclick="playNote(329.63)" data-key="d" class="piano-key w-12 h-44 bg-slate-100 hover:bg-slate-200 active:bg-cyan-300 rounded-b-lg border border-slate-300 flex flex-col justify-end p-2 transition-colors">
+        <span class="text-xs font-bold text-slate-700">E (D)</span>
+      </button>
+      <button onclick="playNote(349.23)" data-key="f" class="piano-key w-12 h-44 bg-slate-100 hover:bg-slate-200 active:bg-cyan-300 rounded-b-lg border border-slate-300 flex flex-col justify-end p-2 transition-colors">
+        <span class="text-xs font-bold text-slate-700">F (F)</span>
+      </button>
+      <button onclick="playNote(392.00)" data-key="g" class="piano-key w-12 h-44 bg-slate-100 hover:bg-slate-200 active:bg-cyan-300 rounded-b-lg border border-slate-300 flex flex-col justify-end p-2 transition-colors">
+        <span class="text-xs font-bold text-slate-700">G (G)</span>
+      </button>
+      <button onclick="playNote(440.00)" data-key="h" class="piano-key w-12 h-44 bg-slate-100 hover:bg-slate-200 active:bg-cyan-300 rounded-b-lg border border-slate-300 flex flex-col justify-end p-2 transition-colors">
+        <span class="text-xs font-bold text-slate-700">A (H)</span>
+      </button>
+      <button onclick="playNote(493.88)" data-key="j" class="piano-key w-12 h-44 bg-slate-100 hover:bg-slate-200 active:bg-cyan-300 rounded-b-lg border border-slate-300 flex flex-col justify-end p-2 transition-colors">
+        <span class="text-xs font-bold text-slate-700">B (J)</span>
+      </button>
+      <button onclick="playNote(523.25)" data-key="k" class="piano-key w-12 h-44 bg-slate-100 hover:bg-slate-200 active:bg-cyan-300 rounded-b-lg border border-slate-300 flex flex-col justify-end p-2 transition-colors">
+        <span class="text-xs font-bold text-slate-700">C (K)</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Web Audio API Synthesizer Script -->
+<script>
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  const audioCtx = new AudioContext();
+
+  const keyMap = {
+    'a': 261.63, // C4
+    's': 293.66, // D4
+    'd': 329.63, // E4
+    'f': 349.23, // F4
+    'g': 392.00, // G4
+    'h': 440.00, // A4
+    'j': 493.88, // B4
+    'k': 523.25  // C5
+  };
+
+  function playNote(freq) {
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+
+    // Soft sine wave tone ideal for relaxation
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+    // Smooth envelope decay to mimic acoustic fade
+    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 1.2);
+  }
+
+  // Bind physical keyboard events
+  window.addEventListener('keydown', (e) => {
+    const key = e.key.toLowerCase();
+    if (keyMap[key]) {
+      playNote(keyMap[key]);
+      const btn = document.querySelector(`[data-key="${key}"]`);
+      if (btn) {
+        btn.classList.add('bg-cyan-300');
+        setTimeout(() => btn.classList.remove('bg-cyan-300'), 150);
+      }
+    }
+  });
+</script>
+{% endblock %}

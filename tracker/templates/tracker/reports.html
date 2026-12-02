@@ -1,0 +1,123 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <h2 class="text-2xl font-bold text-white mb-6">Stress Level Analytics</h2>
+
+  <!-- Stat Summary Banner -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+      <p class="text-xs text-slate-400 font-medium">7-Day Average Stress</p>
+      <p class="text-2xl font-bold text-cyan-400 mt-1">{{ weekly_avg }} / 1.0</p>
+    </div>
+    {% if suggest_doctor %}
+    <div class="p-4 rounded-xl bg-rose-950/40 border border-rose-800/60">
+      <p class="text-xs text-rose-400 font-semibold">Care Alert</p>
+      <p class="text-xs text-slate-300 mt-1">Your stress averages are elevated. Consider scheduling a consultation with a wellness specialist.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Chart Container Card -->
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl backdrop-blur-md">
+    
+    <!-- Tab Controls -->
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-lg font-semibold text-slate-200">Stress Index Trend</h3>
+      <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+        <button id="btnWeekly" onclick="switchView('weekly')" class="px-3 py-1 text-xs font-semibold rounded-md bg-cyan-500 text-slate-950 transition-all">
+          Weekly
+        </button>
+        <button id="btnMonthly" onclick="switchView('monthly')" class="px-3 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition-all">
+          Monthly
+        </button>
+      </div>
+    </div>
+
+    <!-- Chart Canvas -->
+    <div class="relative w-full h-72 sm:h-80">
+      <canvas id="stressChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Load Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Safely pass Django context into JavaScript -->
+{{ weekly_labels|json_script:"weekly-labels" }}
+{{ weekly_data|json_script:"weekly-data" }}
+{{ monthly_labels|json_script:"monthly-labels" }}
+{{ monthly_data|json_script:"monthly-data" }}
+
+<script>
+  // Safely deserialize Django variables
+  const weeklyLabels = JSON.parse(document.getElementById('weekly-labels').textContent);
+  const weeklyData = JSON.parse(document.getElementById('weekly-data').textContent);
+  const monthlyLabels = JSON.parse(document.getElementById('monthly-labels').textContent);
+  const monthlyData = JSON.parse(document.getElementById('monthly-data').textContent);
+
+  // Initialize Canvas
+  const ctx = document.getElementById('stressChart').getContext('2d');
+
+  // Create Chart.js Instance
+  const stressChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: weeklyLabels,
+      datasets: [{
+        label: 'Stress Level',
+        data: weeklyData,
+        borderColor: '#22d3ee', // Tailwind cyan-400
+        backgroundColor: 'rgba(34, 211, 238, 0.1)',
+        borderWidth: 3,
+        pointBackgroundColor: '#22d3ee',
+        pointRadius: 4,
+        tension: 0.3,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          min: 0,
+          max: 1.0, // Match your stress index 0.0 - 1.0 range
+          grid: { color: 'rgba(255, 255, 255, 0.05)' },
+          ticks: { color: '#94a3b8', stepSize: 0.2 }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: '#94a3b8' }
+        }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+
+  // Toggle between Weekly and Monthly datasets dynamically
+  function switchView(view) {
+    const btnWeekly = document.getElementById('btnWeekly');
+    const btnMonthly = document.getElementById('btnMonthly');
+
+    if (view === 'weekly') {
+      stressChart.data.labels = weeklyLabels;
+      stressChart.data.datasets[0].data = weeklyData;
+      
+      btnWeekly.className = 'px-3 py-1 text-xs font-semibold rounded-md bg-cyan-500 text-slate-950 transition-all';
+      btnMonthly.className = 'px-3 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition-all';
+    } else {
+      stressChart.data.labels = monthlyLabels;
+      stressChart.data.datasets[0].data = monthlyData;
+      
+      btnMonthly.className = 'px-3 py-1 text-xs font-semibold rounded-md bg-cyan-500 text-slate-950 transition-all';
+      btnWeekly.className = 'px-3 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition-all';
+    }
+    
+    stressChart.update();
+  }
+</script>
+{% endblock %}

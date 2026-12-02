@@ -1,0 +1,159 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+<!-- Welcome Hero Banner -->
+<div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-900/60 via-slate-900 to-purple-900/60 p-6 md:p-8 border border-slate-800 shadow-2xl mb-8">
+  <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+    
+    <!-- Greeting & Info -->
+    <div class="space-y-3 max-w-xl">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-400 border border-indigo-500/20">
+        🧘 Relaxation & Exercises
+      </span>
+      <h1 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+        Welcome back, <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent capitalize">{{ request.user.first_name|default:request.user.username }}</span>! 👋
+      </h1>
+      <p class="text-sm text-slate-300">
+        Feeling stressed or anxious today? Try guided breathing or interactive mindfulness games tailored to your mood.
+      </p>
+    </div>
+
+    <!-- Right Side: Streak Counter Card & Actions -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+      
+      <!-- Streak Counter Badge -->
+      <div class="flex items-center gap-3.5 px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-800/80 shadow-md backdrop-blur-sm">
+        <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flame">
+            <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>
+        </svg>
+        </div>
+        <div>
+          <p class="text-lg font-bold text-white leading-none">{{ current_streak }} Day{% if current_streak != 1 %}s{% endif %}</p>
+          <p class="text-[11px] text-slate-400 mt-1">Check-in Streak</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <a href="{% url 'exercise_list' %}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 px-4 py-3 text-xs font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all hover:opacity-90 hover:scale-[1.02]">
+            Explore
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+            </svg>
+          </a>
+          <a href="{% url 'checkin' %}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-3 text-xs font-semibold text-white border border-slate-700 transition-all">
+            Log Mood
+          </a>
+        </div>
+        
+        <!-- Professional Clinical Report Export Buttons -->
+        <div class="flex items-center gap-2">
+          <a href="{% url 'export_pdf' 'weekly' %}" class="flex-1 text-center rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 px-3 py-2 text-[11px] font-semibold text-cyan-300 border border-cyan-500/30 transition-all">
+            📥 Weekly PDF
+          </a>
+          <a href="{% url 'export_pdf' 'monthly' %}" class="flex-1 text-center rounded-xl bg-purple-600/20 hover:bg-purple-600/30 px-3 py-2 text-[11px] font-semibold text-purple-300 border border-purple-500/30 transition-all">
+            📥 Monthly PDF
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Ambient Gradient Blur -->
+  <div class="absolute -right-10 -bottom-10 h-40 w-40 rounded-full bg-purple-500/10 blur-3xl pointer-events-none"></div>
+</div>
+
+  <!-- Recent History Table Section -->
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/80 backdrop-blur-md p-6 shadow-2xl">
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800/80">
+      <div>
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <span>📊</span> Your Recent History Logs
+        </h2>
+        <p class="text-xs text-slate-400 mt-0.5">Track your past check-ins, sleep quality, and AI stress evaluations.</p>
+      </div>
+      <a href="{% url 'checkin' %}" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition">
+        + New Check-in
+      </a>
+    </div>
+    
+    <!-- Responsive Table Container -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm text-slate-300">
+        <thead class="text-xs uppercase tracking-wider text-slate-400 bg-slate-950/60 border-b border-slate-800">
+          <tr>
+            <th scope="col" class="py-3.5 px-4 rounded-l-lg">Date</th>
+            <th scope="col" class="py-3.5 px-4">Mood Input</th>
+            <th scope="col" class="py-3.5 px-4">Sleep Hours</th>
+            <th scope="col" class="py-3.5 px-4">AI Sentiment</th>
+            <th scope="col" class="py-3.5 px-4 rounded-r-lg text-right">Stress Index</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/60">
+          {% for log in logs %}
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <!-- Date -->
+              <td class="py-4 px-4 font-medium text-slate-200 whitespace-nowrap">
+                {{ log.date|date:"b. d, Y" }}
+              </td>
+
+              <!-- Mood Input Badge -->
+              <td class="py-4 px-4 whitespace-nowrap">
+                {% if "Stressed" in log.mood or "Overwhelmed" in log.mood or "ANXIOUS" in log.mood %}
+                  <span class="inline-flex items-center rounded-md bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-400 border border-rose-500/20">
+                    {{ log.mood }}
+                  </span>
+                {% elif "Happy" in log.mood or "Calm" in log.mood %}
+                  <span class="inline-flex items-center rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400 border border-emerald-500/20">
+                    {{ log.mood }}
+                  </span>
+                {% elif "Sad" in log.mood %}
+                  <span class="inline-flex items-center rounded-md bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-400 border border-amber-500/20">
+                    {{ log.mood }}
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center rounded-md bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 border border-slate-700">
+                    {{ log.mood|default:"Neutral" }}
+                  </span>
+                {% endif %}
+              </td>
+
+              <!-- Sleep Hours -->
+              <td class="py-4 px-4 whitespace-nowrap font-medium text-slate-300">
+                <span class="text-white font-semibold">{{ log.sleep_hours }}</span> hrs
+              </td>
+
+              <!-- AI Sentiment Score -->
+              <td class="py-4 px-4 whitespace-nowrap">
+                <span class="inline-block px-2 py-0.5 text-xs rounded bg-slate-950 font-mono border border-slate-800 text-indigo-300">
+                  {{ log.sentiment_score|default:"0.0" }}
+                </span>
+              </td>
+
+              <!-- Calculated Stress Index -->
+              <td class="py-4 px-4 whitespace-nowrap text-right">
+                <span class="font-extrabold text-sm {% if log.stress_index >= 5.0 %}text-rose-400{% elif log.stress_index >= 2.5 %}text-amber-400{% else %}text-emerald-400{% endif %}">
+                  {{ log.stress_index }}
+                </span>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5" class="py-8 text-center text-slate-500 text-sm">
+                No history logs recorded yet. <a href="{% url 'checkin' %}" class="text-indigo-400 underline">Start your first check-in</a>.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    
+  </div>
+
+</div>
+{% endblock %}

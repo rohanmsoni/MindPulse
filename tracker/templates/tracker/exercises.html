@@ -1,0 +1,189 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+  
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div>
+      <h2 class="text-2xl font-bold text-white flex items-center gap-2.5">
+        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        Mind & Body Wellness
+      </h2>
+      <p class="text-xs text-slate-400 mt-1">Select an activity below to unwind, play, or relax.</p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs font-semibold text-slate-300 shadow-sm transition-all hover:bg-slate-700 hover:text-white w-fit">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+      </svg>
+      Dashboard
+    </a>
+  </div>
+
+  <!-- 1. MINI GAMES SECTION -->
+  <div class="mb-10">
+    <h3 class="text-base font-semibold text-amber-400 mb-4 flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/>
+      </svg>
+      Mini Games
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      <!-- Stress Burst Feature Card -->
+      <div class="group relative flex flex-col justify-between rounded-xl border border-amber-500/30 bg-slate-900/90 p-5 shadow-xl backdrop-blur-md transition-all hover:border-amber-500/60 hover:shadow-amber-500/10">
+        <div class="flex flex-col items-center text-center">
+          <div class="p-3 bg-amber-500/10 rounded-full mb-3 text-amber-400 border border-amber-500/20">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            </svg>
+          </div>
+          <h4 class="text-base font-bold text-white mb-2">Stress Burst Game</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Pop floating bubbles to clear your mind and lower your stress meter in real-time.
+          </p>
+        </div>
+        <a href="{% url 'stress_burst' %}" class="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 py-2.5 text-xs font-bold text-slate-950 shadow-md transition-all hover:brightness-110">
+          <span>Play Stress Burst</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+          </svg>
+        </a>
+      </div>
+
+      {% for ex in all_exercises %}
+        {% if ex.category == 'GAME' %}
+        <div class="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl backdrop-blur-md transition-all hover:border-slate-700">
+          <div>
+            <span class="inline-block rounded bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-400 border border-amber-500/20 mb-3">
+              Game
+            </span>
+            <h4 class="text-base font-bold text-white mb-2">{{ ex.title }}</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">{{ ex.description }}</p>
+          </div>
+          <form method="POST" action="{% url 'complete_exercise' ex.id %}" class="mt-5">
+            {% csrf_token %}
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 py-2 text-xs font-semibold text-amber-300 transition-all hover:bg-amber-500/20">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+              Mark Played
+            </button>
+          </form>
+        </div>
+        {% endif %}
+      {% endfor %}
+
+    </div>
+  </div>
+
+ <!-- 2. SOUND & PIANO THERAPY SECTION -->
+<div class="mb-10">
+  <h3 class="text-base font-semibold text-cyan-400 mb-4 flex items-center gap-2">
+    <!-- Lucide Piano / Keyboard Icon -->
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12 0c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+    </svg>
+    Sound & Piano Therapy
+  </h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    
+    {% for ex in all_exercises %}
+      {% if ex.category == 'MUSIC' %}
+      <div class="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl backdrop-blur-md transition-all hover:border-slate-700">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="rounded bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-400 border border-cyan-500/20">
+              Interactive Piano
+            </span>
+            <span class="text-[10px] text-slate-400 inline-flex items-center gap-1">
+              <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              {{ ex.duration_minutes }} min
+            </span>
+          </div>
+          <h4 class="text-base font-bold text-white mb-2">{{ ex.title }}</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">{{ ex.description }}</p>
+        </div>
+
+        <div class="mt-5 pt-3 border-t border-slate-800/80 space-y-2">
+          <a href="{% url 'music_exercise' ex.id %}" class="inline-flex items-center justify-center gap-2 text-center w-full rounded-lg bg-cyan-600 py-2 text-xs font-semibold text-white shadow-md transition-all hover:bg-cyan-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+            </svg>
+            Play Piano 🎹
+          </a>
+          <form method="POST" action="{% url 'complete_exercise' ex.id %}">
+            {% csrf_token %}
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 py-1.5 text-xs font-medium text-slate-300 transition-all hover:bg-slate-800 hover:text-white">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+              Mark Completed
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+
+  </div>
+</div>
+  <!-- 3. GUIDED EXERCISES & STRETCHING SECTION -->
+  <div class="mb-10">
+    <h3 class="text-base font-semibold text-emerald-400 mb-4 flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+      </svg>
+      Guided Exercises & Breathing
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      {% for ex in all_exercises %}
+        {% if ex.category != 'GAME' and ex.category != 'MUSIC' %}
+        <div class="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl backdrop-blur-md transition-all hover:border-slate-700">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
+                Exercise
+              </span>
+              <span class="text-[10px] text-slate-400 inline-flex items-center gap-1">
+                <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                {{ ex.duration_minutes }} min
+              </span>
+            </div>
+            <h4 class="text-base font-bold text-white mb-2">{{ ex.title }}</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">{{ ex.description }}</p>
+          </div>
+
+          <div class="mt-5 pt-3 border-t border-slate-800/80">
+            {% if 'breath' in ex.title|lower or ex.category == 'BREATHING' %}
+              <a href="{% url 'breathing_exercise' ex.id %}" class="inline-flex items-center justify-center gap-2 text-center w-full rounded-lg bg-emerald-600 py-2 text-xs font-semibold text-white shadow-md transition-all hover:bg-emerald-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Start Breathing Exercise
+              </a>
+            {% else %}
+              <a href="{% url 'stretching_exercise' ex.id %}" class="inline-flex items-center justify-center gap-2 text-center w-full rounded-lg bg-emerald-600 py-2 text-xs font-semibold text-white shadow-md transition-all hover:bg-emerald-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                Start Guided Routine
+              </a>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

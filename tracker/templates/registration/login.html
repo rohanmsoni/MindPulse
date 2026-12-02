@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindPulse - Login</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center" style="height: 100vh;">
+
+    <div class="card shadow" style="width: 400px;">
+        <div class="card-header bg-dark text-white text-center py-3">
+            <h4 class="mb-0">🧠 MindPulse Sign In</h4>
+        </div>
+        <div class="card-body p-4">
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                    <div class="alert alert-danger p-2 small text-center">
+                        Invalid username or password.
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Username</label>
+                    {{ form.username }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Password</label>
+                    {{ form.password }}
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 mt-2">Log In</button>
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        // A quick trick to automatically inject Bootstrap formatting styles into Django's default inputs
+        document.querySelectorAll('input').forEach(el => {
+            el.classList.add('form-control');
+        });
+    </script>
+</body>
+</html>
